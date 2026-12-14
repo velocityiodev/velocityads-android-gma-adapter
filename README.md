@@ -20,7 +20,7 @@ This library is the official Google Mobile Ads **custom event adapter** for the 
 |---|---|
 | Android | API 24 (Android 7.0) |
 | Google Mobile Ads SDK | 25.3.0+ |
-| Velocity Ads SDK | 0.13.0 |
+| Velocity Ads SDK | 0.14.0 |
 | Kotlin | 2.0+ |
 
 ---
@@ -36,10 +36,10 @@ dependencies {
     implementation 'com.google.android.gms:play-services-ads:25.4.0'
 
     // Velocity Ads SDK
-    implementation 'io.velocity:ads-sdk:0.13.0'
+    implementation 'io.velocity:ads-sdk:0.14.0'
 
     // Velocity Ads GMA Adapter
-    implementation 'io.velocity:gma-mediation:0.13.0.0'
+    implementation 'io.velocity:gma-mediation:0.14.0.0'
 }
 ```
 
