@@ -20,9 +20,16 @@ import io.velocityads.sdk.models.VelocityFullscreenAd
  *
  * Main-thread-confined: both SDKs deliver every callback on the main thread.
  *
+ * The creative is released only when the load fails or the ad is dismissed, never on a show
+ * failure: destroying the Velocity ad there would close a surface that is still on screen and
+ * suppress its dismissal. When the Velocity SDK reports a failed show it still sends
+ * [onAdDismissed] if the ad surface was opened; that dismissal releases the creative but is not
+ * forwarded, because the Google Mobile Ads SDK must not receive `onAdClosed` after
+ * `onAdFailedToShow`.
+ *
  * @param mediationAd The ad object handed to the Google Mobile Ads SDK on success.
- * @param onAdFinished Invoked once the creative is no longer usable (load failed, show failed,
- *                     or the ad was dismissed) so the owner can release it.
+ * @param onAdFinished Invoked once the creative is no longer usable (load failed or the ad was
+ *                     dismissed) so the owner can release it.
  */
 internal class VelocityRewardedAdHandler(
     private val mediationAd: MediationRewardedAd,
@@ -32,6 +39,9 @@ internal class VelocityRewardedAdHandler(
     /** Set once the Google Mobile Ads SDK accepts the loaded ad via [MediationAdLoadCallback.onSuccess]. */
     var adCallback: MediationRewardedAdCallback? = null
         private set
+
+    /** Set once the Velocity SDK reports a failed show; the dismissal that may follow is not forwarded. */
+    private var showFailed = false
 
     override fun onAdLoaded(ad: VelocityFullscreenAd) {
         adCallback = loadCallback.onSuccess(mediationAd)
@@ -57,10 +67,8 @@ internal class VelocityRewardedAdHandler(
         ad: VelocityFullscreenAd,
         error: VelocityAdsError,
     ) {
+        showFailed = true
         adCallback?.onAdFailedToShow(VelocityAdsErrorMapper.toAdError(error))
-        // A failed show is terminal — no dismiss will follow — so release the creative here
-        // to avoid leaking a loaded Velocity ad into the next request for this ad unit.
-        onAdFinished()
     }
 
     override fun onAdClicked(ad: VelocityFullscreenAd) {
@@ -76,7 +84,7 @@ internal class VelocityRewardedAdHandler(
     }
 
     override fun onAdDismissed(ad: VelocityFullscreenAd) {
-        adCallback?.onAdClosed()
+        if (!showFailed) adCallback?.onAdClosed()
         onAdFinished()
     }
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.15.0.0] - Unreleased
+
+### Changed
+
+* Interstitial and rewarded ads no longer destroy the Velocity ad when a show fails. They release it when the ad is dismissed, so a failed show that still opened the ad surface closes normally. Google is not sent `onAdClosed` after `onAdFailedToShow`.
+
 ## [0.14.0.0] - 2026-12-14
 
 ### Changed

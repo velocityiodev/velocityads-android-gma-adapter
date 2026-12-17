@@ -85,6 +85,30 @@ class VelocityGmaRewardedAdTest {
         verify(velocityAd).destroy()
     }
 
+    @Test
+    fun `a failed show does not release the creative`() {
+        val listener = loadAndCaptureListener()
+        listener.onAdLoaded(velocityAd)
+
+        listener.onAdFailedToShow(velocityAd, VelocityAdsError(VelocityAdsErrorCode.INTERNAL_ERROR, "Playback failed"))
+
+        verify(adCallback).onAdFailedToShow(any(AdError::class.java))
+        verify(velocityAd, never()).destroy()
+    }
+
+    @Test
+    fun `a dismissal after a failed show releases the creative without closing the ad for Google`() {
+        val listener = loadAndCaptureListener()
+        listener.onAdLoaded(velocityAd)
+
+        listener.onAdFailedToShow(velocityAd, VelocityAdsError(VelocityAdsErrorCode.INTERNAL_ERROR, "Playback failed"))
+        listener.onAdDismissed(velocityAd)
+
+        verify(adCallback).onAdFailedToShow(any(AdError::class.java))
+        verify(adCallback, never()).onAdClosed()
+        verify(velocityAd).destroy()
+    }
+
     // ========== showAd ==========
 
     @Test
@@ -109,5 +133,6 @@ class VelocityGmaRewardedAdTest {
         verify(adCallback).onAdFailedToShow(captor.capture())
         assertEquals(VelocityAdsErrorMapper.ADAPTER_ERROR_AD_NOT_READY, captor.value.code)
         verify(velocityAd, never()).show(activity)
+        verify(velocityAd, never()).destroy()
     }
 }
