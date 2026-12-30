@@ -21,7 +21,7 @@ This library is the official Google Mobile Ads **custom event adapter** for the 
 | Android | API 24 (Android 7.0) |
 | Google Mobile Ads SDK | 25.3.0+ |
 | Velocity Ads SDK | 0.14.0 |
-| Kotlin | 2.0+ |
+| Kotlin | 2.2+ (2.3+ with Google Mobile Ads SDK 25.6.0 or later) |
 
 ---
 
